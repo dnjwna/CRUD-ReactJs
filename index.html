@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React CRUD - Manajemen Karyawan</title>
+    
+    <!-- Import React dan Babel dari CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 32px;
+        }
+
+        .header p {
+            color: #718096;
+            margin-top: 5px;
+        }
+
+        .react-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #61dafb;
+            color: #282c34;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .btn-edit {
+            background: #4299e1;
+            color: white;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        .btn-delete {
+            background: #f56565;
+            color: white;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        .btn-edit:hover {
+            background: #3182ce;
+        }
+
+        .btn-delete:hover {
+            background: #e53e3e;
+        }
+
+        .form-container {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 2px solid #e2e8f0;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .form-header h2 {
+            color: #2d3748;
+            font-size: 24px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #718096;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .close-btn:hover {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        thead th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e2e8f0;
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #f7fafc;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        tbody tr:nth-child(even):hover {
+            background: #f7fafc;
+        }
+
+        tbody td {
+            padding: 16px;
+            color: #2d3748;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 12px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 14px;
+            }
+
+            thead th, tbody td {
+                padding: 12px 8px;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        function App() {
+            // State untuk menyimpan data karyawan
+            const [employees, setEmployees] = useState([
+                { id: 1, name: 'Budi Santoso', position: 'Software Engineer', email: 'budi@example.com', salary: 12000000 },
+                { id: 2, name: 'Siti Aminah', position: 'Product Manager', email: 'siti@example.com', salary: 15000000 },
+                { id: 3, name: 'Andi Wijaya', position: 'UI/UX Designer', email: 'andi@example.com', salary: 10000000 }
+            ]);
+
+            // State untuk form
+            const [isFormOpen, setIsFormOpen] = useState(false);
+            const [editingId, setEditingId] = useState(null);
+            const [formData, setFormData] = useState({
+                name: '',
+                position: '',
+                email: '',
+                salary: ''
+            });
+
+            // Format currency
+            const formatCurrency = (amount) => {
+                return new Intl.NumberFormat('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR',
+                    minimumFractionDigits: 0
+                }).format(amount);
+            };
+
+            // Handle input change
+            const handleInputChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({
+                    ...prev,
+                    [name]: value
+                }));
+            };
+
+            // Open form
+            const openForm = () => {
+                setIsFormOpen(true);
+                setEditingId(null);
+                setFormData({ name: '', position: '', email: '', salary: '' });
+            };
+
+            // Close form
+            const closeForm = () => {
+                setIsFormOpen(false);
+                setEditingId(null);
+                setFormData({ name: '', position: '', email: '', salary: '' });
+            };
+
+            // Save employee (Create & Update)
+            const saveEmployee = () => {
+                if (!formData.name || !formData.position || !formData.email || !formData.salary) {
+                    alert('Mohon lengkapi semua field!');
+                    return;
+                }
+
+                if (editingId) {
+                    // Update
+                    setEmployees(employees.map(emp =>
+                        emp.id === editingId
+                            ? { ...formData, id: editingId, salary: Number(formData.salary) }
+                            : emp
+                    ));
+                } else {
+                    // Create
+                    const newId = employees.length > 0
+                        ? Math.max(...employees.map(e => e.id)) + 1
+                        : 1;
+
+                    setEmployees([...employees, {
+                        ...formData,
+                        id: newId,
+                        salary: Number(formData.salary)
+                    }]);
+                }
+
+                closeForm();
+            };
+
+            // Edit employee
+            const editEmployee = (id) => {
+                const employee = employees.find(emp => emp.id === id);
+                if (employee) {
+                    setFormData({
+                        name: employee.name,
+                        position: employee.position,
+                        email: employee.email,
+                        salary: employee.salary.toString()
+                    });
+                    setEditingId(id);
+                    setIsFormOpen(true);
+                }
+            };
+
+            // Delete employee
+            const deleteEmployee = (id) => {
+                if (window.confirm('Apakah Anda yakin ingin menghapus data karyawan ini?')) {
+                    setEmployees(employees.filter(emp => emp.id !== id));
+                }
+            };
+
+            // Calculate stats
+            const totalSalary = employees.reduce((sum, emp) => sum + emp.salary, 0);
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <div>
+                            <h1>Manajemen Karyawan</h1>
+                            <p>Kelola data karyawan perusahaan Anda</p>
+                            <div className="react-badge">
+                                ⚛️ Built with React.js
+                            </div>
+                        </div>
+                        <button className="btn btn-primary" onClick={openForm}>
+                            ➕ Tambah Karyawan
+                        </button>
+                    </div>
+
+                    {isFormOpen && (
+                        <div className="form-container">
+                            <div className="form-header">
+                                <h2>{editingId ? 'Edit Karyawan' : 'Tambah Karyawan Baru'}</h2>
+                                <button className="close-btn" onClick={closeForm}>×</button>
+                            </div>
+                            <div className="form-grid">
+                                <div className="form-group">
+                                    <label>Nama Lengkap</label>
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        value={formData.name}
+                                        onChange={handleInputChange}
+                                        placeholder="Masukkan nama lengkap"
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Posisi</label>
+                                    <input
+                                        type="text"
+                                        name="position"
+                                        value={formData.position}
+                                        onChange={handleInputChange}
+                                        placeholder="Masukkan posisi"
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Email</label>
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleInputChange}
+                                        placeholder="email@example.com"
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Gaji (IDR)</label>
+                                    <input
+                                        type="number"
+                                        name="salary"
+                                        value={formData.salary}
+                                        onChange={handleInputChange}
+                                        placeholder="12000000"
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-actions">
+                                <button className="btn btn-success" onClick={saveEmployee}>
+                                    💾 {editingId ? 'Update' : 'Simpan'}
+                                </button>
+                                <button className="btn btn-secondary" onClick={closeForm}>
+                                    Batal
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nama</th>
+                                    <th>Posisi</th>
+                                    <th>Email</th>
+                                    <th>Gaji</th>
+                                    <th style={{ textAlign: 'center' }}>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {employees.length === 0 ? (
+                                    <tr>
+                                        <td colSpan="6" className="empty-state">
+                                            <p>Belum ada data karyawan.</p>
+                                            <p>Klik tombol "Tambah Karyawan" untuk menambahkan data.</p>
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    employees.map(emp => (
+                                        <tr key={emp.id}>
+                                            <td>{emp.id}</td>
+                                            <td><strong>{emp.name}</strong></td>
+                                            <td>{emp.position}</td>
+                                            <td>{emp.email}</td>
+                                            <td style={{ color: '#48bb78', fontWeight: 'bold' }}>
+                                                {formatCurrency(emp.salary)}
+                                            </td>
+                                            <td>
+                                                <div className="actions">
+                                                    <button 
+                                                        className="btn btn-edit" 
+                                                        onClick={() => editEmployee(emp.id)}
+                                                    >
+                                                        ✏️ Edit
+                                                    </button>
+                                                    <button 
+                                                        className="btn btn-delete" 
+                                                        onClick={() => deleteEmployee(emp.id)}
+                                                    >
+                                                        🗑️ Hapus
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div className="stats">
+                        <div className="stat-item">
+                            <span className="stat-label">Total Karyawan</span>
+                            <span className="stat-value">{employees.length}</span>
+                        </div>
+                        <div className="stat-item">
+                            <span className="stat-label">Total Gaji</span>
+                            <span className="stat-value">{formatCurrency(totalSalary)}</span>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Render React App
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
